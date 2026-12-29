@@ -1147,6 +1147,29 @@
         ]
       }
     },
+    "/i/{code}": {
+      "get": {
+        "operationId": "RsvpEventsController_shortInvitation",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "rsvp-events"
+        ]
+      }
+    },
     "/public/rsvp/{token}": {
       "get": {
         "operationId": "RsvpEventsController_publicForm",
@@ -1670,6 +1693,11 @@
             "nullable": true,
             "maxLength": 2048,
             "format": "uri"
+          },
+          "invitationMessage": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 3500
           },
           "slug": {
             "type": "string",

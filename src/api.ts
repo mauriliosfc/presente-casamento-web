@@ -69,7 +69,7 @@ export const api = {
   upload: async (listId: string, file: File, giftId?: string, presentation: ImagePresentation = { mode: 'CROP', focalX: 0.5, focalY: 0.5 }) => { const form = new FormData(); form.append('file', file); form.append('mode', presentation.mode); form.append('focalX', String(presentation.focalX)); form.append('focalY', String(presentation.focalY)); const query = giftId ? `?giftId=${encodeURIComponent(giftId)}` : ''; return request<{ blobName: string; url: string; width: number; height: number }>(`/lists/${listId}/assets${query}`, { method: 'POST', body: form }); },
 };
 export type User = { id: string; email: string; displayName: string };
-export type WeddingList = { id: string; coupleNames: string; title: string; description: string; weddingDate?: string|null; invitationUrl?: string|null; firstPublishedAt?: string|null; slug: string; coverBlob?: string; status: 'DRAFT'|'PUBLISHED'|'ARCHIVED'; _count?: {gifts:number;intentions:number;rsvps:number} };
+export type WeddingList = { id: string; coupleNames: string; title: string; description: string; weddingDate?: string|null; invitationUrl?: string|null; invitationMessage?: string|null; firstPublishedAt?: string|null; slug: string; coverBlob?: string; status: 'DRAFT'|'PUBLISHED'|'ARCHIVED'; _count?: {gifts:number;intentions:number;rsvps:number} };
 export type Gift = { id:string; name:string; description:string; priceCents:number; imageBlob?:string; active:boolean; sortOrder:number };
 export type RsvpMode = 'OPEN' | 'RESERVED';
 export type RsvpGroup = { key: string; label: string; maxCount: number };

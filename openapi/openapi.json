@@ -894,6 +894,47 @@
         ]
       }
     },
+    "/rsvp-events/{eventId}/guests/{guestId}": {
+      "patch": {
+        "operationId": "RsvpEventsController_updateGuest",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "guestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRsvpGuestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "rsvp-events"
+        ]
+      }
+    },
     "/rsvp-events/{eventId}/guests/import/preview": {
       "post": {
         "operationId": "RsvpEventsController_previewImport",
@@ -1979,6 +2020,20 @@
           "guestName",
           "phone"
         ]
+      },
+      "UpdateRsvpGuestDto": {
+        "type": "object",
+        "properties": {
+          "guestName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "companionAllowance": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
       },
       "ImportRsvpGuestRowDto": {
         "type": "object",

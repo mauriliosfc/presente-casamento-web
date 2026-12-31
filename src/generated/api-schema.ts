@@ -405,6 +405,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rsvp-events/{eventId}/guests/{guestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["RsvpEventsController_updateGuest"];
+        trace?: never;
+    };
     "/rsvp-events/{eventId}/guests/import/preview": {
         parameters: {
             query?: never;
@@ -897,6 +913,12 @@ export interface components {
             phone: string;
             /** Format: email */
             guestEmail?: string;
+            companionAllowance?: {
+                [key: string]: unknown;
+            };
+        };
+        UpdateRsvpGuestDto: {
+            guestName?: string;
             companionAllowance?: {
                 [key: string]: unknown;
             };
@@ -1664,6 +1686,30 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RsvpEventsController_updateGuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                guestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRsvpGuestDto"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -42,6 +42,7 @@ export const api = {
   deleteRsvpEvent: (id: string) => request(`/rsvp-events/${id}`, { method: 'DELETE' }),
   rsvpGuests: (id: string) => request<{ items: RsvpGuest[]; total: number }>(`/rsvp-events/${id}/guests`),
   addRsvpGuest: (id: string, data: CreateRsvpGuestInput) => request(`/rsvp-events/${id}/guests`, { method: 'POST', body: JSON.stringify(data) }),
+  updateRsvpGuest: (eventId: string, guestId: string, data: { guestName?: string; companionAllowance?: Record<string, number> }) => request(`/rsvp-events/${eventId}/guests/${guestId}`, { method: 'PATCH', body: JSON.stringify(data) }),
   downloadRsvpTemplate: async (id: string) => { const response = await fetch(`${API}/rsvp-events/${encodeURIComponent(id)}/guests/import/template`, { credentials: 'include' }); if (!response.ok) throw new Error('Não foi possível baixar o modelo XLSX.'); const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'modelo-convidados-rsvp.xlsx'; link.click(); URL.revokeObjectURL(url); },
   previewRsvpImport: (id: string, file: File) => { const form = new FormData(); form.append('file', file); return request<RsvpImportPreview>(`/rsvp-events/${id}/guests/import/preview`, { method: 'POST', body: form }); },
   importRsvpGuests: (id: string, rows: RsvpImportRow[]) => request<{ imported: number }>(`/rsvp-events/${id}/guests/import`, { method: 'POST', body: JSON.stringify({ rows }) }),

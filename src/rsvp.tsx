@@ -51,6 +51,7 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
   const [preview, setPreview] = useState<RsvpImportPreview | null>(null);
   const [extraFields, setExtraFields] = useState<RsvpField[]>([]);
   const [guestPhone, setGuestPhone] = useState('');
+  const [editingGuestId, setEditingGuestId] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sendingGuests, setSendingGuests] = useState<Set<string>>(() => new Set());
@@ -134,6 +135,16 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
     const companionAllowance = Object.fromEntries((event?.companionGroups ?? []).map(group => [group.key, Number(data.get(`allowance_${group.key}`) ?? group.maxCount)]));
     try { await api.addRsvpGuest(selected, { guestName: String(data.get('guestName')), phone: String(data.get('phone')), companionAllowance }); toast.success('Convidado cadastrado. O link será incluído no envio quando você publicar.'); target.reset(); setGuestPhone(''); await loadGuests(selected); await loadEvents(); }
     catch (err) { toast.error((err as Error).message); }
+  }
+  async function saveGuest(e: FormEvent<HTMLFormElement>, guest: RsvpGuest) {
+    e.preventDefault();
+    if (!selected) return;
+    const data = new FormData(e.currentTarget);
+    const companionAllowance = Object.fromEntries((event?.companionGroups ?? []).map(group => [group.key, Number(data.get(`edit_allowance_${group.key}`) ?? 0)]));
+    try {
+      await api.updateRsvpGuest(selected, guest.id, { guestName: String(data.get('edit_guestName') ?? ''), companionAllowance });
+      setEditingGuestId(''); await loadGuests(selected); toast.success('Convidado atualizado.');
+    } catch (err) { toast.error((err as Error).message); }
   }
   async function previewFile(file?: File) {
     setPreview(null); if (!file || !selected) return;
@@ -229,7 +240,9 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
         {sendScopePrompt && <section className="form-panel compact" role="group" aria-label="Escolher convidados para envio"><h3>Quem deve receber o convite?</h3><div className="inline-actions"><button type="button" className="button secondary" aria-busy={busy} disabled={busy || sendingGuests.size > 0} onClick={() => requestSend(() => sendAll('NEW'))}>{busy && <span className="button-spinner" aria-hidden="true" />}{busy ? 'Enviando convites…' : 'Somente convidados novos'}</button><button type="button" className="button" aria-busy={busy} disabled={busy || sendingGuests.size > 0} onClick={() => requestSend(() => sendAll('PENDING'))}>{busy && <span className="button-spinner" aria-hidden="true" />}{busy ? 'Enviando convites…' : 'Novos e pendentes, incluindo falhas'}</button><button type="button" className="button ghost" disabled={busy} onClick={() => setSendScopePrompt(false)}>Cancelar</button></div></section>}
       </>
       <section className="form-panel"><h2>Convidados e respostas</h2>{guests.length === 0 ? <p className="muted">Nenhum convidado ou resposta neste evento.</p> : <div className="rsvp-guest-list">{guests.map(guest => <article className="guest-row rsvp-guest-row" key={guest.id}>
-        <div><strong>{guest.guestName || 'Aguardando nome do convidado'}</strong><p>{guest.phoneE164 || 'RSVP legado sem telefone'} · {guest.attendance === 'YES' ? 'Vai comparecer' : guest.attendance === 'NO' ? 'Não poderá ir' : 'Sem resposta'}</p><p>{guest.respondedAt ? `Resposta: ${dateTime(guest.respondedAt)}` : guest.firstOpenedAt ? `Link aberto: ${dateTime(guest.firstOpenedAt)}` : guest.whatsappStatus === 'FAILED' ? 'Falha no envio; link pode ser reenviado' : guest.whatsappStatus === 'DELIVERED' ? 'Link entregue pelo WhatsApp' : guest.whatsappStatus === 'SENT' ? 'WhatsApp aceitou o link; aguardando entrega' : guest.whatsappStatus === 'PENDING' ? 'Envio pelo WhatsApp pendente' : 'Link ainda não enviado'}</p>{guest.whatsappStatus && <small>WhatsApp: {guest.whatsappStatus}</small>}</div>
+        <div><strong>{guest.guestName || 'Aguardando nome do convidado'}</strong><p>{guest.phoneE164 || 'RSVP legado sem telefone'} · {guest.attendance === 'YES' ? 'Vai comparecer' : guest.attendance === 'NO' ? 'Não poderá ir' : 'Sem resposta'}</p>{event?.companionGroups.some(group => group.key === 'adultos') && <p>Adultos permitidos: {guest.source === 'RESERVED' ? guest.companionAllowance.adultos ?? 0 : event.companionGroups.find(group => group.key === 'adultos')?.maxCount ?? 0}</p>}<p>{guest.respondedAt ? `Resposta: ${dateTime(guest.respondedAt)}` : guest.firstOpenedAt ? `Link aberto: ${dateTime(guest.firstOpenedAt)}` : guest.whatsappStatus === 'FAILED' ? 'Falha no envio; link pode ser reenviado' : guest.whatsappStatus === 'DELIVERED' ? 'Link entregue pelo WhatsApp' : guest.whatsappStatus === 'SENT' ? 'WhatsApp aceitou o link; aguardando entrega' : guest.whatsappStatus === 'PENDING' ? 'Envio pelo WhatsApp pendente' : 'Link ainda não enviado'}</p>{guest.whatsappStatus && <small>WhatsApp: {guest.whatsappStatus}</small>}
+          {guest.source === 'RESERVED' && <><button type="button" className="text-button" onClick={() => setEditingGuestId(current => current === guest.id ? '' : guest.id)}>{editingGuestId === guest.id ? 'Cancelar edição' : 'Editar convidado'}</button>{editingGuestId === guest.id && <form className="form-panel compact" onSubmit={e => void saveGuest(e, guest)}><label>Nome<input name="edit_guestName" defaultValue={guest.guestName ?? ''} required minLength={2} maxLength={100} /></label>{event?.companionGroups.map(group => <label key={group.key}>{group.label} permitidos<input name={`edit_allowance_${group.key}`} type="number" min="0" step="1" defaultValue={guest.companionAllowance[group.key] ?? group.maxCount} required /></label>)}<button className="button secondary">Salvar alterações</button></form>}</>}
+        </div>
         {guest.source === 'RESERVED' && !guest.respondedAt && listStatus === 'PUBLISHED' && eventAcceptingResponses && <button type="button" className="button secondary small" aria-busy={sendingGuests.has(guest.id)} disabled={busy || sendingGuests.has(guest.id)} onClick={() => requestSend(() => sendOne(guest))}>{sendingGuests.has(guest.id) && <span className="button-spinner" aria-hidden="true" />}{sendingGuests.has(guest.id) ? 'Enviando convite…' : guest.whatsappStatus ? 'Reenviar convite' : 'Enviar convite'}</button>}
       </article>)}</div>}</section>
       {responses && responses.items.length > 0 && <section className="form-panel"><div className="rsvp-response-heading"><h2>Respostas registradas</h2><button type="button" className="button secondary" onClick={() => void exportResponses()}>Exportar XLSX</button></div>{responses.items.map(response => <article className="guest-row" key={response.id}><div><strong>{response.guestName}</strong><p>{response.phoneE164} · {response.attendance === 'YES' ? 'Vai comparecer' : 'Não poderá ir'}</p><small>{Object.entries(response.companionCounts ?? {}).map(([key, value]) => `${key}: ${value}`).join(' · ')}</small></div><span>{dateTime(response.respondedAt)}</span></article>)}</section>}

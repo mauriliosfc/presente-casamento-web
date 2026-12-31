@@ -195,6 +195,10 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
   }
 
   const event = events.find(item => item.id === selected);
+  const adultGroup = event?.companionGroups.find(group => group.key === 'adultos');
+  const registeredGuestCount = event?._count?.guests ?? guests.length;
+  const adultCompanionTotal = adultGroup ? guests.reduce((total, guest) => total + (guest.source === 'RESERVED' ? Number(guest.companionAllowance.adultos ?? 0) : adultGroup.maxCount), 0) : 0;
+  const companionTotalsReady = guests.length === registeredGuestCount;
   const eventAcceptingResponses = Boolean(event?.isOpen && event.responseDeadline && new Date(event.responseDeadline) > new Date());
   const confirmedGuests = countConfirmedGuests(responses ? [responses] : []);
   return <div className="rsvp-manager" id="rsvp-manager">
@@ -203,7 +207,7 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
     <section className="form-panel">
       <h2>Confirmação de presença</h2>
       {event && <article className="rsvp-event-card selected">
-        <div className="rsvp-event-select"><strong>{event.name}</strong><span>{event.mode === 'OPEN' ? 'Link solicitado na página pública' : 'Links individuais por WhatsApp'} · {event.isOpen && event.responseDeadline && new Date(event.responseDeadline) > new Date() ? 'Aberta' : event.responseDeadline ? 'Fechada' : 'Não configurada'} · prazo {dateTime(event.responseDeadline)}</span><small>{event._count?.guests ?? 0} convidados cadastrados</small><small>{confirmedGuests} {confirmedGuests === 1 ? 'convidado confirmou presença' : 'convidados confirmaram presença'} · {responses?.no ?? 0} não poderão ir</small></div>
+        <div className="rsvp-event-select"><strong>{event.name}</strong><span>{event.mode === 'OPEN' ? 'Link solicitado na página pública' : 'Links individuais por WhatsApp'} · {event.isOpen && event.responseDeadline && new Date(event.responseDeadline) > new Date() ? 'Aberta' : event.responseDeadline ? 'Fechada' : 'Não configurada'} · prazo {dateTime(event.responseDeadline)}</span><small>{registeredGuestCount} convidados cadastrados{adultGroup && <> · {companionTotalsReady ? adultCompanionTotal : '…'} acompanhantes adultos permitidos · total potencial: {companionTotalsReady ? registeredGuestCount + adultCompanionTotal : '…'}</>}</small><small>{confirmedGuests} {confirmedGuests === 1 ? 'convidado confirmou presença' : 'convidados confirmaram presença'} · {responses?.no ?? 0} não poderão ir</small></div>
         <div className="inline-actions">{event.responseDeadline && <button type="button" className="button secondary small" onClick={() => void toggleEvent(event)}>{event.isOpen ? 'Fechar confirmação' : 'Abrir confirmação'}</button>}<button type="button" className="text-button" onClick={() => setEditingDeadline(value => !value)}>{event.responseDeadline ? 'Editar prazo' : 'Configurar prazo'}</button><button type="button" className="text-button" onClick={() => void removeEvent(event)}>Remover</button></div>
       </article>}
       {event && (!event.responseDeadline || editingDeadline) && <form className="form-panel compact" onSubmit={saveDeadline}><h3>{event.responseDeadline ? 'Editar prazo de resposta' : 'Configurar confirmação'}</h3><p>A página da lista e a confirmação têm estados independentes. Para receber respostas, informe um prazo futuro e abra a confirmação.</p><label>Prazo final de resposta<input name="deadline" type="datetime-local" defaultValue={localDateTimeInput(event.responseDeadline)} required min={localDateTimeInput(new Date(Date.now() + 60_000).toISOString())} /></label><div className="inline-actions"><button className="button">Salvar prazo</button><button type="button" className="button ghost" onClick={() => setEditingDeadline(false)}>Cancelar</button></div></form>}

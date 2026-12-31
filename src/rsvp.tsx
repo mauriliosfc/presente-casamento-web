@@ -203,9 +203,9 @@ export function RsvpManager({ listId, weddingDate, listStatus, invitationUrl, on
           <label>Prazo final de resposta<input name="deadline" type="datetime-local" required /></label>
           <label>Tipo de confirmação<select name="mode"><option value="RESERVED">Reservada, lista de convidados e links por WhatsApp</option><option value="OPEN">Aberta, qualquer convidado pode pedir o link</option></select></label>
           <h3>Limites de acompanhantes por pessoa</h3>
-          <div className="rsvp-group-config"><label>Grupo principal<input name="adultsLabel" defaultValue="Adultos" required /></label><label>Máximo<input name="adultsMax" type="number" min="0" max="20" defaultValue="5" required /></label></div>
-          <div className="rsvp-group-config"><label>Grupo opcional<input name="childrenLabel" placeholder="Crianças (opcional)" /></label><label>Máximo<input name="childrenMax" type="number" min="0" max="20" defaultValue="2" /></label></div>
-          <div className="rsvp-group-config"><label>Grupo opcional<input name="babiesLabel" placeholder="Bebês (opcional)" /></label><label>Máximo<input name="babiesMax" type="number" min="0" max="20" defaultValue="1" /></label></div>
+          <div className="rsvp-group-config"><label>Grupo principal<input name="adultsLabel" defaultValue="Adultos" required /></label><label>Máximo<input name="adultsMax" type="number" min="0" step="1" defaultValue="5" required /></label></div>
+          <div className="rsvp-group-config"><label>Grupo opcional<input name="childrenLabel" placeholder="Crianças (opcional)" /></label><label>Máximo<input name="childrenMax" type="number" min="0" step="1" defaultValue="2" /></label></div>
+          <div className="rsvp-group-config"><label>Grupo opcional<input name="babiesLabel" placeholder="Bebês (opcional)" /></label><label>Máximo<input name="babiesMax" type="number" min="0" step="1" defaultValue="1" /></label></div>
           {extraFields.map(field => <p className="fine-print" key={field.key}>{field.label} · {field.type} {field.required ? '· obrigatório' : ''}<button type="button" className="text-button" onClick={() => setExtraFields(current => current.filter(item => item.key !== field.key))}>Remover</button></p>)}
           <label className="checkbox-label"><input name="isOpen" type="checkbox" defaultChecked /> Abrir confirmação após configurar (a página só ficará pública quando a lista for publicada)</label>
           <button className="button" disabled={busy}>{busy ? 'Criando…' : 'Criar evento'}</button>
